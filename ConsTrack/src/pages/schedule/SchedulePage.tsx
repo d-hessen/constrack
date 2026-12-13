@@ -144,6 +144,24 @@ export function SchedulePage() {
   const name = (t: { name: string; nameEn?: string }) => (english && t.nameEn) || t.name;
   const currentWeek = todayPos === null ? null : Math.floor(todayPos) + 1;
 
+  // Title of the "this week" card: before, during and after the planned weeks.
+  const thisWeek = (() => {
+    if (!schedule || !startDateISO || currentWeek === null) {
+      return { title: "This week", subtitle: "Tasks that should be in progress today" };
+    }
+    const { totalWeeks } = schedule;
+    if (currentWeek < 1) {
+      return { title: "Not started yet", subtitle: `Week 1 starts on ${startDateISO.slice(0, 10)}` };
+    }
+    if (currentWeek > totalWeeks) {
+      return { title: "Schedule finished", subtitle: `The plan ended in week ${totalWeeks} (${weekEndDate(startDateISO, totalWeeks)})` };
+    }
+    return {
+      title: `Week ${currentWeek} of ${totalWeeks}`,
+      subtitle: `${weekStartDate(startDateISO, currentWeek)} to ${weekEndDate(startDateISO, currentWeek)} · tasks that should be in progress`,
+    };
+  })();
+
   const importForm = (
     <div className="space-y-3">
       <Input
@@ -246,19 +264,15 @@ export function SchedulePage() {
 
             <Card
               className="lg:col-span-2"
-              title={currentWeek === null ? "This week" : `Week ${currentWeek} of ${schedule.totalWeeks}`}
-              subtitle={
-                startDateISO && currentWeek !== null && currentWeek >= 1
-                  ? `${weekStartDate(startDateISO, currentWeek)} to ${weekEndDate(startDateISO, currentWeek)} · tasks that should be in progress`
-                  : "Tasks that should be in progress today"
-              }
+              title={thisWeek.title}
+              subtitle={thisWeek.subtitle}
             >
               {!startDateISO ? (
                 <div className="text-sm muted">Set the project start date to see where the plan is today and to check runs.</div>
               ) : currentWeek !== null && currentWeek < 1 ? (
-                <div className="text-sm muted">The project starts on {startDateISO.slice(0, 10)}.</div>
+                <div className="text-sm muted">No task is due yet.</div>
               ) : currentWeek !== null && currentWeek > schedule.totalWeeks ? (
-                <div className="text-sm muted">The planned schedule ended in week {schedule.totalWeeks}.</div>
+                <div className="text-sm muted">No tasks are planned after that.</div>
               ) : activeNow.length === 0 ? (
                 <div className="text-sm muted">No task is planned for this week.</div>
               ) : (

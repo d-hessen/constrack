@@ -23,6 +23,9 @@ _o3d.utility = SimpleNamespace(
     set_verbosity_level=lambda *_a, **_k: None,
     VerbosityLevel=SimpleNamespace(Error=0),
 )
+# change_detector.py uses o3d.geometry.PointCloud in type hints, which
+# Python < 3.14 evaluates at import time, so the stub needs that name too.
+_o3d.geometry = SimpleNamespace(PointCloud=object)
 sys.modules.setdefault("open3d", _o3d)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

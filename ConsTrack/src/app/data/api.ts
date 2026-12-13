@@ -1,5 +1,5 @@
 // HTTP client functions for the ConsTrack API — thin wrappers around fetch with auth headers.
-import type { ComparisonRun } from "./types";
+import type { ComparisonRun, ConfirmedElements, ElementDetection, ElementReview, StructuralElement } from "./types";
 
 export type ApiConfig = {
   projectId?: string;
@@ -221,6 +221,48 @@ export async function createRun(
       ...(targetVolumeM3 !== undefined ? { targetVolumeM3 } : {}),
     }),
   });
+}
+
+/**
+ * Fetches a scan's structural elements and the state of its latest detection job.
+ */
+export async function fetchElements(scanId: string) {
+  return api<{ scanId: string; detection: ElementDetection | null; elements: StructuralElement[] }>(
+    `/api/elements?scanId=${encodeURIComponent(scanId)}`
+  );
+}
+/**
+ * Starts element detection in the background; "elements.done" is sent over the WebSocket when it ends.
+ */
+export async function detectElements(scanId: string) {
+  return api<{ id: string; status: string }>(`/api/elements/detect`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scanId }),
+  });
+}
+
+export async function reviewElement(id: string, review: ElementReview) {
+  return api<StructuralElement>(`/api/elements/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(review),
+  });
+}
+
+export async function confirmHighConfidenceElements(scanId: string) {
+  return api<{ confirmedCount: number }>(`/api/elements/confirm-high-confidence`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scanId }),
+  });
+}
+/**
+ * Confirmed elements for the Gantt chart. Reads the latest fully reviewed scan unless scanId is given.
+ */
+export async function fetchConfirmedElements(projectId: string, scanId?: string) {
+  const query = new URLSearchParams({ projectId, ...(scanId ? { scanId } : {}) });
+  return api<ConfirmedElements>(`/api/elements/confirmed?${query}`);
 }
 
 export async function fetchDashboard(projectId: string) {

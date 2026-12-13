@@ -11,7 +11,7 @@ const ROOT = path.resolve(process.cwd());
 // kept under the 30 min Express server.timeout (index.ts) so the client gets a
 // JSON error rather than a TCP "socket hang up". NOTE: steps run sequentially,
 // so the worst-case request is ~3x this — see index.ts for the request budget.
-const DEFAULT_TIMEOUT_MS = Number(process.env.PYTHON_TIMEOUT_MS || 20 * 60_000);
+export const DEFAULT_TIMEOUT_MS = Number(process.env.PYTHON_TIMEOUT_MS || 20 * 60_000);
 
 // After the child process exits we wait this long for the OS pipe to deliver
 // the final stdout chunk (the JSON payload) before parsing. The data is already
@@ -288,6 +288,54 @@ export async function runPythonChangeDetect(
     "--eps", String(opts.eps ?? 0.15),
     "--min_pts", String(opts.minPts ?? 20),
   ]);
+}
+
+/** One element as printed by element_detector.py. Geometry is in the scan's native frame. */
+export interface DetectedElement {
+  elementIndex: number;
+  label: "wall" | "floor" | "ceiling" | "unknown";
+  confidence: number;
+  needsReview: boolean;
+  scores: { wall: number; floor: number; ceiling: number; unknown: number };
+  evidence: Record<string, number>;
+  planeEquation: [number, number, number, number];
+  normal: [number, number, number];
+  centroid: [number, number, number];
+  bboxMin: [number, number, number];
+  bboxMax: [number, number, number];
+  obb: { center: [number, number, number]; extent: [number, number, number]; rotation: number[][] };
+  areaM2: number;
+  pointCount: number;
+  faceCount: 1 | 2;
+  wallThicknessM: number | null;
+}
+
+export interface ElementDetectResult {
+  elements: DetectedElement[];
+  elementCount: number;
+  needsReviewCount: number;
+  planeCount: number;
+  planeLimitReached: boolean;
+  elapsedS: number;
+}
+
+export async function runPythonDetectElements(
+  scanPath: string,
+  opts: { maxPlanes?: number; voxelSize?: number; minPoints?: number; distThresh?: number; upAxis?: "z" | "y"; seed?: number } = {}
+): Promise<ElementDetectResult> {
+  const result = await runPython<ElementDetectResult>("element_detector", "element_detector.py", [
+    "--scan", scanPath,
+    "--voxel", String(opts.voxelSize ?? 0.05),
+    "--up_axis", opts.upAxis ?? "z",
+    "--max_planes", String(opts.maxPlanes ?? 25),
+    "--min_points", String(opts.minPoints ?? 150),
+    "--dist_thresh", String(opts.distThresh ?? 0.04),
+    "--seed", String(opts.seed ?? 42),
+  ]);
+  // argparse also exits with code 2 but prints nothing to stdout, which runPython
+  // turns into {}. Without this check that would look like "no elements found".
+  if (!Array.isArray(result.elements)) throw new Error("element_detector: no elements in output");
+  return result;
 }
 
 export async function runPythonExtractPoints(filePath: string, maxPoints: number = 350000) {

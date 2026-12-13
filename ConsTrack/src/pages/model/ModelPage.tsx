@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAppData } from "../../app/data/useAppData";
+import { ElementLegend } from "../../features/viewer3d/components/ElementLegend";
+import { ElementPanel } from "../../features/viewer3d/components/ElementPanel";
+import type { ElementFilters } from "../../features/viewer3d/elementInfo";
+import { useElementOverlay, type LoadedModel } from "../../features/viewer3d/hooks/useElementOverlay";
+import { VIEW_DIRECTION, viewDistance } from "../../features/viewer3d/viewDistance";
+import { useElements } from "../../features/viewer3d/hooks/useElements";
 import * as THREE from "three";
 // @ts-ignore
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
@@ -25,6 +31,20 @@ export function ModelPage() {
   // which would otherwise tear down and rebuild the whole WebGL scene each time.
   const selectedScanId = selectedScan?.id;
 
+  // Structural elements: the overlay attaches itself to `model` once the points are loaded.
+  const [model, setModel] = useState<LoadedModel | null>(null);
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
+  // Ceilings start hidden: the default view is from above, where they cover the whole room.
+  const [filters, setFilters] = useState<ElementFilters>({
+    wall: true, floor: true, ceiling: false, unknown: true, declined: false,
+  });
+  const elementsApi = useElements(selectedScanId);
+  useElementOverlay(model, elementsApi.elements, {
+    selectedId: selectedElementId,
+    filters,
+    onSelect: setSelectedElementId,
+  });
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !selectedScanId) return;
@@ -47,8 +67,6 @@ export function ModelPage() {
       );
       return;
     }
-    const containerWidth = container.clientWidth || window.innerWidth * 0.9;
-    renderer.setSize(containerWidth, 500);
     renderer.domElement.style.display = "block";
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
@@ -57,7 +75,7 @@ export function ModelPage() {
     scene.background = new THREE.Color(0x111111);
     sceneRef.current = scene;
 
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.01, 2000);
+    const camera = new THREE.PerspectiveCamera(75, 1, 0.01, 2000); // aspect is set by fitToContainer
     camera.position.set(10, 10, 10);
     cameraRef.current = camera;
 
@@ -70,6 +88,19 @@ export function ModelPage() {
     controls.enableDamping = true;
     controls.dampingFactor = 0.1;
     controlsRef.current = controls;
+
+    // Keep canvas size and camera aspect in step with the container (window resize, side panel).
+    const fitToContainer = () => {
+      const { clientWidth: width, clientHeight: height } = container;
+      if (!width || !height) return;
+      renderer.setSize(width, height);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera); // resizing clears the canvas; redraw now to avoid a flicker
+    };
+    fitToContainer();
+    const resizeObserver = new ResizeObserver(fitToContainer);
+    resizeObserver.observe(container);
 
     // --- 2. LOADING LOGIC ---
     async function loadPointCloud(scanId: string) {
@@ -203,6 +234,13 @@ export function ModelPage() {
         pointCloud.position.y = -bottomY;
 
         scene.add(pointCloud);
+        setModel({
+          points: pointCloud,
+          center: new THREE.Vector3(centerX, centerY, centerZ),
+          scale: scaleFactor,
+          camera,
+          canvas: renderer.domElement,
+        });
 
         // --- VIEW RESET ---
         // Calculate the NEW box after rotation and positioning
@@ -233,6 +271,8 @@ export function ModelPage() {
       // Stop rendering and free GPU resources; otherwise each scan switch leaks a
       // WebGL context until the browser refuses to create new ones.
       renderer.setAnimationLoop(null);
+      resizeObserver.disconnect();
+      setModel(null);
       controls.dispose();
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
@@ -264,16 +304,9 @@ export function ModelPage() {
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
 
-    // Zoom out enough to see the widest part of the floor
-    const maxDim = Math.max(size.x, size.y, size.z);
-    const distance = maxDim * 1.2; // 1.2x buffer space
-
-    // Position camera looking down at an angle
-    cameraRef.current.position.set(
-      center.x,
-      center.y + distance, // High up
-      center.z + distance  // Back a bit
-    );
+    // Position camera looking down at an angle, just far enough to see the whole model
+    const distance = viewDistance(size, cameraRef.current);
+    cameraRef.current.position.copy(center).addScaledVector(VIEW_DIRECTION, distance);
     cameraRef.current.lookAt(center);
 
     // Set orbit pivot to the center of the floor
@@ -320,22 +353,34 @@ export function ModelPage() {
         </div>
       </div>
 
-      <div className="border border-app rounded-lg overflow-hidden bg-gray-900 relative">
-        <div ref={containerRef} className="w-full h-125" />
-        {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
-            Loading...
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="border border-app rounded-lg overflow-hidden bg-gray-900 relative">
+          <div ref={containerRef} className="w-full h-125 lg:h-[max(31.25rem,calc(100vh-14rem))]" />
+          <div className="absolute left-3 top-3">
+            <ElementLegend elements={elementsApi.elements} filters={filters} onChange={setFilters} />
           </div>
-        )}
-        {error && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/80 text-red-400 p-4 text-center">
-            {error}
-          </div>
-        )}
+          {loading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
+              Loading...
+            </div>
+          )}
+          {error && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/80 text-red-400 p-4 text-center">
+              {error}
+            </div>
+          )}
+        </div>
+
+        <ElementPanel
+          api={elementsApi}
+          selectedId={selectedElementId}
+          onSelect={setSelectedElementId}
+          className="lg:h-[max(31.25rem,calc(100vh-14rem))] lg:overflow-y-auto"
+        />
       </div>
 
       <div className="text-xs muted flex justify-between px-1">
-        <span>Left Click: Rotate | Right Click: Pan | Scroll: Zoom</span>
+        <span>Click: Select element | Left Drag: Rotate | Right Drag: Pan | Scroll: Zoom</span>
       </div>
     </div>
   );

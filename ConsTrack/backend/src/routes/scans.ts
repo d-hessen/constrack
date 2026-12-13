@@ -2,7 +2,7 @@ import fs from "fs";
 import { Router } from "express";
 import { authenticateToken } from "../middleware/auth.js";
 import { upload } from "../middleware/upload.js";
-import { ScanModel, ZoneModel } from "../models.js";
+import { ScanModel, StructuralElementModel, ZoneModel } from "../models.js";
 import { runPythonExtractPoints } from "../services/python.js";
 import { getFromCache, addToCache } from "../services/pointCloud.js";
 
@@ -71,6 +71,7 @@ router.delete("/:id", authenticateToken, async (req, res) => {
   if (scan?.filePath) {
     try { fs.unlinkSync(scan.filePath); } catch { /* ignore */ }
   }
+  if (scan) await StructuralElementModel.deleteMany({ scanId: id });
   res.json({ ok: true });
 });
 

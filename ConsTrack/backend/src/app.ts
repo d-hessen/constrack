@@ -10,6 +10,7 @@ import { router as projectsRouter } from "./routes/projects.js";
 import { router as zonesRouter } from "./routes/zones.js";
 import { router as scansRouter } from "./routes/scans.js";
 import { router as runsRouter } from "./routes/runs.js";
+import { router as elementsRouter } from "./routes/elements.js";
 import { router as dashboardRouter } from "./routes/dashboard.js";
 import { router as reportsRouter } from "./routes/reports.js";
 import { router as aiRouter } from "./routes/ai.js";
@@ -61,6 +62,7 @@ export function createApp() {
   app.use("/api/zones", zonesRouter);
   app.use("/api/scans", scansRouter);
   app.use("/api/runs", runsRouter);
+  app.use("/api/elements", elementsRouter);
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/reports", reportsRouter);
 

@@ -82,7 +82,32 @@ export type ScanDoc = {
   uploadedAtISO: string;
   notes?: string;
   filePath: string;
+  /** Latest structural element detection job for this scan. Absent = never run. */
+  elementDetection?: ElementDetectionJob;
 };
+
+/** Job state only — the detected elements live in the StructuralElement collection. */
+export type ElementDetectionJob = {
+  jobId: string;
+  status: "processing" | "done" | "failed";
+  startedAtISO: string;
+  finishedAtISO?: string;
+  error?: string;
+  /** True when the detector hit maxPlanes, i.e. the scan has surfaces it did not report. */
+  planeLimitReached?: boolean;
+};
+
+const ElementDetectionJobSchema = new Schema<ElementDetectionJob>(
+  {
+    jobId: { type: String, required: true },
+    status: { type: String, required: true },
+    startedAtISO: { type: String, required: true },
+    finishedAtISO: { type: String, required: false },
+    error: { type: String, required: false },
+    planeLimitReached: { type: Boolean, required: false },
+  },
+  { _id: false }
+);
 
 const ScanSchema = new Schema<ScanDoc>(
   {
@@ -93,11 +118,103 @@ const ScanSchema = new Schema<ScanDoc>(
     uploadedAtISO: { type: String, required: true },
     notes: { type: String, required: false },
     filePath: { type: String, required: true },
+    elementDetection: { type: ElementDetectionJobSchema, required: false },
   },
   { versionKey: false }
 );
 
 export const ScanModel = mongoose.model<ScanDoc>("Scan", ScanSchema);
+
+// ============================================================================
+// Structural Element Model
+// ============================================================================
+
+export type ElementLabel = "wall" | "floor" | "ceiling" | "unknown";
+export type ElementStatus = "pending" | "confirmed" | "declined";
+
+/**
+ * One wall, floor, ceiling or unknown surface found in a scan by element_detector.py.
+ *
+ * The detector's own output is immutable: Mongoose ignores any later write to it.
+ * A user's review only changes `status`, `label` and the reviewed* fields, so the
+ * original guess can always be compared with the human answer.
+ *
+ * All geometry is in the scan file's native frame, in metres.
+ */
+export type StructuralElementDoc = {
+  projectId: string;
+  scanId: string;
+
+  // ── Detector output (immutable) ───────────────────────────────────────────
+  /** Detection job that produced this element (ScanDoc.elementDetection.jobId). */
+  detectionJobId: string;
+  detectedAtISO: string;
+  elementIndex: number;
+  detectedLabel: ElementLabel;
+  /** 0–100: a geometric score, not a calibrated probability. */
+  confidence: number;
+  /** The detector was unsure (confidence < 80 or label "unknown"). */
+  needsReview: boolean;
+  /** Score per label; they add up to 1. */
+  scores: Record<ElementLabel, number>;
+  /** Partial scores (0–1) behind the confidence. Keys depend on the orientation. */
+  evidence: Record<string, number>;
+  /** [a, b, c, d] with ax + by + cz + d = 0. */
+  planeEquation: number[];
+  normal: number[];
+  centroid: number[];
+  bboxMin: number[];
+  bboxMax: number[];
+  /** rotation: 3×3, row by row; its COLUMNS are the box axes. extent: full side lengths. */
+  obb: { center: number[]; extent: number[]; rotation: number[][] };
+  areaM2: number;
+  pointCount: number;
+  /** 2 = both faces of a wall were scanned and merged into this one element. */
+  faceCount: number;
+  wallThicknessM?: number;
+
+  // ── User review ───────────────────────────────────────────────────────────
+  status: ElementStatus;
+  /** Current label: equals detectedLabel until a user relabels the element. */
+  label: ElementLabel;
+  reviewedAtISO?: string;
+  /** User id of the reviewer. */
+  reviewedBy?: string;
+};
+
+const StructuralElementSchema = new Schema<StructuralElementDoc>(
+  {
+    projectId: { type: String, required: true, immutable: true },
+    scanId: { type: String, required: true, immutable: true, index: true },
+    detectionJobId: { type: String, required: true, immutable: true },
+    detectedAtISO: { type: String, required: true, immutable: true },
+    elementIndex: { type: Number, required: true, immutable: true },
+    detectedLabel: { type: String, required: true, immutable: true },
+    confidence: { type: Number, required: true, immutable: true },
+    needsReview: { type: Boolean, required: true, immutable: true },
+    scores: { type: Schema.Types.Mixed, required: true, immutable: true },
+    evidence: { type: Schema.Types.Mixed, required: true, immutable: true },
+    planeEquation: { type: [Number], required: true, immutable: true },
+    normal: { type: [Number], required: true, immutable: true },
+    centroid: { type: [Number], required: true, immutable: true },
+    bboxMin: { type: [Number], required: true, immutable: true },
+    bboxMax: { type: [Number], required: true, immutable: true },
+    obb: { type: Schema.Types.Mixed, required: true, immutable: true },
+    areaM2: { type: Number, required: true, immutable: true },
+    pointCount: { type: Number, required: true, immutable: true },
+    faceCount: { type: Number, required: true, immutable: true },
+    wallThicknessM: { type: Number, required: false, immutable: true },
+    status: { type: String, required: true, default: "pending" },
+    label: { type: String, required: true },
+    reviewedAtISO: { type: String, required: false },
+    reviewedBy: { type: String, required: false },
+  },
+  { versionKey: false }
+);
+StructuralElementSchema.index({ projectId: 1, status: 1 });
+
+export const StructuralElementModel = mongoose.model<StructuralElementDoc>("StructuralElement", StructuralElementSchema);
+
 // ============================================================================
 // Run (Analysis) Model
 // ============================================================================

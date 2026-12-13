@@ -1,0 +1,1156 @@
+{
+  "name": "תרשים גנט – בניית מבנה מגורים 4 קומות",
+  "nameEn": "Gantt chart – 4-storey residential building",
+  "source": "Demo Gantt report PDF (Nov 22, 2026), 52 tasks in 8 phases, 84 weeks",
+  "totalWeeks": 84,
+  "phases": [
+    {
+      "id": "A",
+      "code": "א",
+      "name": "התארגנות ועבודות מקדימות",
+      "nameEn": "Site setup and preliminary works"
+    },
+    {
+      "id": "B",
+      "code": "ב",
+      "name": "יסודות",
+      "nameEn": "Foundations"
+    },
+    {
+      "id": "C",
+      "code": "ג",
+      "name": "שלד",
+      "nameEn": "Structural frame"
+    },
+    {
+      "id": "D",
+      "code": "ד",
+      "name": "מעטפת ובנייה",
+      "nameEn": "Envelope and masonry"
+    },
+    {
+      "id": "E",
+      "code": "ה",
+      "name": "מערכות (שלב סמוי)",
+      "nameEn": "Building services (rough-in)"
+    },
+    {
+      "id": "F",
+      "code": "ו",
+      "name": "גמר פנים",
+      "nameEn": "Interior finishes"
+    },
+    {
+      "id": "G",
+      "code": "ז",
+      "name": "תשתיות ופיתוח",
+      "nameEn": "Infrastructure and site works"
+    },
+    {
+      "id": "H",
+      "code": "ח",
+      "name": "בדיקות, אישורים ומסירה",
+      "nameEn": "Inspections, approvals and handover"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "A1",
+      "code": "א1",
+      "phase": "A",
+      "name": "התארגנות אתר וגידור",
+      "nameEn": "Site setup and fencing",
+      "startWeek": 1,
+      "endWeek": 2,
+      "durationWeeks": 2,
+      "dependsOn": [],
+      "critical": false,
+      "trades": [
+        "קבלן ראשי",
+        "מנהל עבודה",
+        "חשמלאי",
+        "מסגר"
+      ],
+      "scanSignal": "add",
+      "dependencyNote": "אישור תחילת עבודה"
+    },
+    {
+      "id": "A2",
+      "code": "א2",
+      "phase": "A",
+      "name": "סימון ומדידה",
+      "nameEn": "Setting out and survey",
+      "startWeek": 2,
+      "endWeek": 2,
+      "durationWeeks": 1,
+      "dependsOn": [
+        "A1"
+      ],
+      "critical": true,
+      "trades": [
+        "מודד מוסמך"
+      ],
+      "scanSignal": "admin"
+    },
+    {
+      "id": "A3",
+      "code": "א3",
+      "phase": "A",
+      "name": "בדיקות קרקע משלימות",
+      "nameEn": "Supplementary soil tests",
+      "startWeek": 2,
+      "endWeek": 3,
+      "durationWeeks": 2,
+      "dependsOn": [
+        "A2"
+      ],
+      "critical": true,
+      "trades": [
+        "יועץ קרקע",
+        "קבלן קידוחי ניסיון",
+        "מעבדה"
+      ],
+      "scanSignal": "admin"
+    },
+    {
+      "id": "A4",
+      "code": "א4",
+      "phase": "A",
+      "name": "חפירה ועבודות עפר",
+      "nameEn": "Excavation and earthworks",
+      "startWeek": 4,
+      "endWeek": 5,
+      "durationWeeks": 2,
+      "dependsOn": [
+        "A3"
+      ],
+      "critical": true,
+      "trades": [
+        "קבלן עפר",
+        "מודד",
+        "יועץ קרקע"
+      ],
+      "scanSignal": "remove"
+    },
+    {
+      "id": "B1",
+      "code": "ב1",
+      "phase": "B",
+      "name": "קידוח ויציקת כלונסאות",
+      "nameEn": "Drill and cast piles",
+      "startWeek": 6,
+      "endWeek": 8,
+      "durationWeeks": 3,
+      "dependsOn": [
+        "A4"
+      ],
+      "critical": true,
+      "trades": [
+        "קבלן כלונסאות",
+        "ברזלנים",
+        "ספק בטון",
+        "מעבדה",
+        "מהנדס קונסטרוקציה"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "B2",
+      "code": "ב2",
+      "phase": "B",
+      "name": "בדיקות סוניות לכלונסאות",
+      "nameEn": "Sonic integrity tests of piles",
+      "startWeek": 9,
+      "endWeek": 9,
+      "durationWeeks": 1,
+      "dependsOn": [
+        "B1"
+      ],
+      "critical": true,
+      "trades": [
+        "מעבדה מוסמכת"
+      ],
+      "scanSignal": "admin",
+      "dependencyNote": "ב1 + אשפרה"
+    },
+    {
+      "id": "B3",
+      "code": "ב3",
+      "phase": "B",
+      "name": "תפסנות קורות יסוד וקלקר",
+      "nameEn": "Ground beam formwork and void formers",
+      "startWeek": 9,
+      "endWeek": 10,
+      "durationWeeks": 2,
+      "dependsOn": [
+        "B1"
+      ],
+      "critical": true,
+      "trades": [
+        "טפסנים",
+        "עובדי עפר"
+      ],
+      "scanSignal": "add"
+    },
+    {
+      "id": "B4",
+      "code": "ב4",
+      "phase": "B",
+      "name": "ברזל ושרוולים – קורות ורצפה",
+      "nameEn": "Rebar and sleeves – beams and slab",
+      "startWeek": 10,
+      "endWeek": 11,
+      "durationWeeks": 2,
+      "dependsOn": [
+        "B3"
+      ],
+      "critical": true,
+      "trades": [
+        "ברזלנים",
+        "אינסטלטור",
+        "חשמלאי (הארקת יסוד)"
+      ],
+      "scanSignal": "add"
+    },
+    {
+      "id": "B5",
+      "code": "ב5",
+      "phase": "B",
+      "name": "יציקת קורות יסוד ורצפה",
+      "nameEn": "Pour ground beams and slab",
+      "startWeek": 12,
+      "endWeek": 12,
+      "durationWeeks": 1,
+      "dependsOn": [
+        "B4"
+      ],
+      "critical": true,
+      "trades": [
+        "ספק בטון",
+        "משאבה",
+        "מעבדה"
+      ],
+      "scanSignal": "add",
+      "dependencyNote": "ב4 + בקרת מהנדס"
+    },
+    {
+      "id": "B6",
+      "code": "ב6",
+      "phase": "B",
+      "name": "איטום יסודות ומילוי חוזר",
+      "nameEn": "Foundation waterproofing and backfill",
+      "startWeek": 13,
+      "endWeek": 13,
+      "durationWeeks": 1,
+      "dependsOn": [
+        "B5"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן איטום",
+        "קבלן עפר"
+      ],
+      "scanSignal": "add"
+    },
+    {
+      "id": "C1",
+      "code": "ג1",
+      "phase": "C",
+      "name": "תפסנות וברזל – קומת קרקע",
+      "nameEn": "Formwork and rebar – ground floor",
+      "startWeek": 13,
+      "endWeek": 16,
+      "durationWeeks": 4,
+      "dependsOn": [
+        "B5"
+      ],
+      "critical": true,
+      "trades": [
+        "טפסנים",
+        "ברזלנים",
+        "חשמלאי",
+        "אינסטלטור"
+      ],
+      "scanSignal": "add",
+      "floor": 0
+    },
+    {
+      "id": "C2",
+      "code": "ג2",
+      "phase": "C",
+      "name": "יציקות – קומת קרקע",
+      "nameEn": "Concrete pours – ground floor",
+      "startWeek": 14,
+      "endWeek": 16,
+      "durationWeeks": 3,
+      "dependsOn": [
+        "C1"
+      ],
+      "critical": true,
+      "trades": [
+        "ספק בטון",
+        "משאבה",
+        "מעבדה",
+        "מהנדס קונסטרוקציה"
+      ],
+      "scanSignal": "add",
+      "dependencyNote": "ג1 (לפי רכיב)",
+      "floor": 0
+    },
+    {
+      "id": "C3",
+      "code": "ג3",
+      "phase": "C",
+      "name": "תפסנות וברזל – קומה 1",
+      "nameEn": "Formwork and rebar – floor 1",
+      "startWeek": 17,
+      "endWeek": 20,
+      "durationWeeks": 4,
+      "dependsOn": [
+        "C2"
+      ],
+      "critical": true,
+      "trades": [
+        "טפסנים",
+        "ברזלנים",
+        "חשמלאי",
+        "אינסטלטור"
+      ],
+      "scanSignal": "add",
+      "floor": 1
+    },
+    {
+      "id": "C4",
+      "code": "ג4",
+      "phase": "C",
+      "name": "יציקות – קומה 1",
+      "nameEn": "Concrete pours – floor 1",
+      "startWeek": 18,
+      "endWeek": 20,
+      "durationWeeks": 3,
+      "dependsOn": [
+        "C3"
+      ],
+      "critical": true,
+      "trades": [
+        "ספק בטון",
+        "משאבה",
+        "מעבדה",
+        "מהנדס קונסטרוקציה"
+      ],
+      "scanSignal": "add",
+      "floor": 1
+    },
+    {
+      "id": "C5",
+      "code": "ג5",
+      "phase": "C",
+      "name": "תפסנות וברזל – קומה 2",
+      "nameEn": "Formwork and rebar – floor 2",
+      "startWeek": 21,
+      "endWeek": 24,
+      "durationWeeks": 4,
+      "dependsOn": [
+        "C4"
+      ],
+      "critical": true,
+      "trades": [
+        "טפסנים",
+        "ברזלנים",
+        "חשמלאי",
+        "אינסטלטור"
+      ],
+      "scanSignal": "add",
+      "floor": 2
+    },
+    {
+      "id": "C6",
+      "code": "ג6",
+      "phase": "C",
+      "name": "יציקות – קומה 2",
+      "nameEn": "Concrete pours – floor 2",
+      "startWeek": 22,
+      "endWeek": 24,
+      "durationWeeks": 3,
+      "dependsOn": [
+        "C5"
+      ],
+      "critical": true,
+      "trades": [
+        "ספק בטון",
+        "משאבה",
+        "מעבדה",
+        "מהנדס קונסטרוקציה"
+      ],
+      "scanSignal": "add",
+      "floor": 2
+    },
+    {
+      "id": "C7",
+      "code": "ג7",
+      "phase": "C",
+      "name": "תפסנות וברזל – קומה 3 ותקרת גג",
+      "nameEn": "Formwork and rebar – floor 3 and roof slab",
+      "startWeek": 25,
+      "endWeek": 28,
+      "durationWeeks": 4,
+      "dependsOn": [
+        "C6"
+      ],
+      "critical": true,
+      "trades": [
+        "טפסנים",
+        "ברזלנים",
+        "חשמלאי",
+        "אינסטלטור"
+      ],
+      "scanSignal": "add",
+      "floor": 3
+    },
+    {
+      "id": "C8",
+      "code": "ג8",
+      "phase": "C",
+      "name": "יציקות – קומה 3 ותקרת גג",
+      "nameEn": "Concrete pours – floor 3 and roof slab",
+      "startWeek": 26,
+      "endWeek": 28,
+      "durationWeeks": 3,
+      "dependsOn": [
+        "C7"
+      ],
+      "critical": true,
+      "trades": [
+        "ספק בטון",
+        "משאבה",
+        "מעבדה",
+        "מהנדס קונסטרוקציה"
+      ],
+      "scanSignal": "add",
+      "floor": 3
+    },
+    {
+      "id": "C9",
+      "code": "ג9",
+      "phase": "C",
+      "name": "מעקות גג, חדר מכונות ויציאה לגג",
+      "nameEn": "Roof parapets, machine room and roof exit",
+      "startWeek": 29,
+      "endWeek": 30,
+      "durationWeeks": 2,
+      "dependsOn": [
+        "C8"
+      ],
+      "critical": true,
+      "trades": [
+        "טפסנים",
+        "ברזלנים",
+        "ספק בטון"
+      ],
+      "scanSignal": "add",
+      "floor": 4
+    },
+    {
+      "id": "C10",
+      "code": "ג10",
+      "phase": "C",
+      "name": "פירוק תבניות ותמיכות",
+      "nameEn": "Strip formwork and props",
+      "startWeek": 17,
+      "endWeek": 32,
+      "durationWeeks": 16,
+      "dependsOn": [
+        "C2"
+      ],
+      "critical": false,
+      "trades": [
+        "טפסנים"
+      ],
+      "scanSignal": "remove",
+      "dependencyNote": "ג2 + 21 ימי אשפרה לכל תקרה"
+    },
+    {
+      "id": "D1",
+      "code": "ד1",
+      "phase": "D",
+      "name": "בניית בלוקים – חוץ ופנים",
+      "nameEn": "Blockwork – external and internal walls",
+      "startWeek": 21,
+      "endWeek": 32,
+      "durationWeeks": 12,
+      "dependsOn": [
+        "C10"
+      ],
+      "critical": true,
+      "trades": [
+        "בנאים"
+      ],
+      "scanSignal": "add",
+      "dependencyNote": "ג10 (קומה שפורקה)"
+    },
+    {
+      "id": "D2",
+      "code": "ד2",
+      "phase": "D",
+      "name": "משקופים עיוורים – אלומיניום שלב א׳",
+      "nameEn": "Aluminium blind frames – stage 1",
+      "startWeek": 25,
+      "endWeek": 34,
+      "durationWeeks": 10,
+      "dependsOn": [
+        "D1"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן אלומיניום"
+      ],
+      "scanSignal": "hidden",
+      "dependencyNote": "ד1 לפי קומה"
+    },
+    {
+      "id": "D3",
+      "code": "ד3",
+      "phase": "D",
+      "name": "איטום גג ובדיקת הצפה",
+      "nameEn": "Roof waterproofing and flood test",
+      "startWeek": 31,
+      "endWeek": 33,
+      "durationWeeks": 3,
+      "dependsOn": [
+        "C9"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן איטום",
+        "יועץ איטום",
+        "מעבדה"
+      ],
+      "scanSignal": "add",
+      "floor": 4
+    },
+    {
+      "id": "D4",
+      "code": "ד4",
+      "phase": "D",
+      "name": "חיפוי אבן / טיח חוץ (פיגומים)",
+      "nameEn": "Stone cladding / external plaster (scaffolding)",
+      "startWeek": 34,
+      "endWeek": 46,
+      "durationWeeks": 13,
+      "dependsOn": [
+        "D1",
+        "D2"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן חיפוי / טיח",
+        "קבלן פיגומים"
+      ],
+      "scanSignal": "add"
+    },
+    {
+      "id": "E1",
+      "code": "ה1",
+      "phase": "E",
+      "name": "אינסטלציה – מים, ביוב וניקוז",
+      "nameEn": "Plumbing – water, sewage and drainage",
+      "startWeek": 27,
+      "endWeek": 40,
+      "durationWeeks": 14,
+      "dependsOn": [
+        "D1"
+      ],
+      "critical": false,
+      "trades": [
+        "אינסטלטור"
+      ],
+      "scanSignal": "hidden",
+      "dependencyNote": "ד1 לפי קומה"
+    },
+    {
+      "id": "E2",
+      "code": "ה2",
+      "phase": "E",
+      "name": "חשמל ותקשורת – צנרת ותיבות",
+      "nameEn": "Electrical and comms – conduits and boxes",
+      "startWeek": 27,
+      "endWeek": 40,
+      "durationWeeks": 14,
+      "dependsOn": [
+        "D1"
+      ],
+      "critical": false,
+      "trades": [
+        "חשמלאי",
+        "קבלן תקשורת"
+      ],
+      "scanSignal": "hidden",
+      "dependencyNote": "ד1 לפי קומה"
+    },
+    {
+      "id": "E3",
+      "code": "ה3",
+      "phase": "E",
+      "name": "מיזוג – צנרת נחושת וניקוז",
+      "nameEn": "HVAC – copper piping and drainage",
+      "startWeek": 32,
+      "endWeek": 41,
+      "durationWeeks": 10,
+      "dependsOn": [
+        "D1"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן מיזוג"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "E4",
+      "code": "ה4",
+      "phase": "E",
+      "name": "מעלית – התקנה",
+      "nameEn": "Elevator installation",
+      "startWeek": 42,
+      "endWeek": 55,
+      "durationWeeks": 14,
+      "dependsOn": [
+        "C9"
+      ],
+      "critical": false,
+      "trades": [
+        "חברת מעליות",
+        "חשמלאי"
+      ],
+      "scanSignal": "hidden",
+      "dependencyNote": "ג9 (פיר גמור)"
+    },
+    {
+      "id": "E5",
+      "code": "ה5",
+      "phase": "E",
+      "name": "מערכות בטיחות אש וגילוי",
+      "nameEn": "Fire safety and detection systems",
+      "startWeek": 48,
+      "endWeek": 57,
+      "durationWeeks": 10,
+      "dependsOn": [
+        "E1",
+        "E2"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן כיבוי אש",
+        "חשמלאי",
+        "יועץ בטיחות"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "E6",
+      "code": "ה6",
+      "phase": "E",
+      "name": "ממ״דים – אביזרי הגנה ומסננים",
+      "nameEn": "Safe rooms – blast fittings and filters",
+      "startWeek": 50,
+      "endWeek": 53,
+      "durationWeeks": 4,
+      "dependsOn": [
+        "F1"
+      ],
+      "critical": false,
+      "trades": [
+        "ספק מוצרי מיגון מאושר",
+        "מסגר"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "F1",
+      "code": "ו1",
+      "phase": "F",
+      "name": "טיח פנים",
+      "nameEn": "Internal plaster",
+      "startWeek": 33,
+      "endWeek": 44,
+      "durationWeeks": 12,
+      "dependsOn": [
+        "D1",
+        "E1",
+        "E2"
+      ],
+      "critical": true,
+      "trades": [
+        "טייחים"
+      ],
+      "scanSignal": "hidden",
+      "dependencyNote": "ד1, ה1, ה2 לפי קומה"
+    },
+    {
+      "id": "F2",
+      "code": "ו2",
+      "phase": "F",
+      "name": "בטון קל ושכבות פילוס",
+      "nameEn": "Lightweight concrete and levelling screed",
+      "startWeek": 43,
+      "endWeek": 49,
+      "durationWeeks": 7,
+      "dependsOn": [
+        "F1"
+      ],
+      "critical": true,
+      "trades": [
+        "קבלן מילויים"
+      ],
+      "scanSignal": "add",
+      "dependencyNote": "ו1, צנרת רצפה"
+    },
+    {
+      "id": "F3",
+      "code": "ו3",
+      "phase": "F",
+      "name": "איטום חדרים רטובים ומרפסות",
+      "nameEn": "Waterproofing wet rooms and balconies",
+      "startWeek": 46,
+      "endWeek": 51,
+      "durationWeeks": 6,
+      "dependsOn": [
+        "F2"
+      ],
+      "critical": true,
+      "trades": [
+        "קבלן איטום",
+        "מעבדה (הצפה)"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "F4",
+      "code": "ו4",
+      "phase": "F",
+      "name": "ריצוף וחיפוי קירות",
+      "nameEn": "Floor and wall tiling",
+      "startWeek": 48,
+      "endWeek": 59,
+      "durationWeeks": 12,
+      "dependsOn": [
+        "F3"
+      ],
+      "critical": true,
+      "trades": [
+        "רצפים"
+      ],
+      "scanSignal": "hidden",
+      "dependencyNote": "ו3 לפי קומה"
+    },
+    {
+      "id": "F5",
+      "code": "ו5",
+      "phase": "F",
+      "name": "גבס ותקרות מונמכות",
+      "nameEn": "Drywall and suspended ceilings",
+      "startWeek": 47,
+      "endWeek": 55,
+      "durationWeeks": 9,
+      "dependsOn": [
+        "E3"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן גבס"
+      ],
+      "scanSignal": "add",
+      "dependencyNote": "ה3 (מיזוג סמוי)"
+    },
+    {
+      "id": "F6",
+      "code": "ו6",
+      "phase": "F",
+      "name": "מסגרות – מעקות",
+      "nameEn": "Metalwork – railings",
+      "startWeek": 54,
+      "endWeek": 61,
+      "durationWeeks": 8,
+      "dependsOn": [
+        "F4"
+      ],
+      "critical": false,
+      "trades": [
+        "מסגר"
+      ],
+      "scanSignal": "add"
+    },
+    {
+      "id": "F7",
+      "code": "ו7",
+      "phase": "F",
+      "name": "צבע שלב א׳ (שפכטל ושכבת יסוד)",
+      "nameEn": "Painting stage 1 (filler and primer)",
+      "startWeek": 55,
+      "endWeek": 64,
+      "durationWeeks": 10,
+      "dependsOn": [
+        "F5"
+      ],
+      "critical": false,
+      "trades": [
+        "צבעים"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "F8",
+      "code": "ו8",
+      "phase": "F",
+      "name": "אלומיניום שלב ב׳ – כנפיים ותריסים",
+      "nameEn": "Aluminium stage 2 – sashes and shutters",
+      "startWeek": 56,
+      "endWeek": 63,
+      "durationWeeks": 8,
+      "dependsOn": [
+        "F4",
+        "F7"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן אלומיניום"
+      ],
+      "scanSignal": "add"
+    },
+    {
+      "id": "F9",
+      "code": "ו9",
+      "phase": "F",
+      "name": "נגרות – דלתות ומטבחים",
+      "nameEn": "Carpentry – doors and kitchens",
+      "startWeek": 58,
+      "endWeek": 67,
+      "durationWeeks": 10,
+      "dependsOn": [
+        "F4"
+      ],
+      "critical": true,
+      "trades": [
+        "נגר",
+        "ספק מטבחים",
+        "ספק שיש"
+      ],
+      "scanSignal": "add"
+    },
+    {
+      "id": "F10",
+      "code": "ו10",
+      "phase": "F",
+      "name": "לובי וחדר מדרגות",
+      "nameEn": "Lobby and stairwell",
+      "startWeek": 62,
+      "endWeek": 69,
+      "durationWeeks": 8,
+      "dependsOn": [
+        "E4",
+        "F6"
+      ],
+      "critical": false,
+      "trades": [
+        "רצפים",
+        "נגר",
+        "חשמלאי"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "F11",
+      "code": "ו11",
+      "phase": "F",
+      "name": "גמר אינסטלציה וכלים סניטריים",
+      "nameEn": "Plumbing fit-off and sanitary ware",
+      "startWeek": 64,
+      "endWeek": 71,
+      "durationWeeks": 8,
+      "dependsOn": [
+        "F9"
+      ],
+      "critical": true,
+      "trades": [
+        "אינסטלטור"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "F12",
+      "code": "ו12",
+      "phase": "F",
+      "name": "גמר חשמל ואביזרים",
+      "nameEn": "Electrical fit-off and fittings",
+      "startWeek": 64,
+      "endWeek": 71,
+      "durationWeeks": 8,
+      "dependsOn": [
+        "F7"
+      ],
+      "critical": false,
+      "trades": [
+        "חשמלאי"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "F13",
+      "code": "ו13",
+      "phase": "F",
+      "name": "מיזוג – יחידות והפעלה",
+      "nameEn": "HVAC units and commissioning",
+      "startWeek": 66,
+      "endWeek": 71,
+      "durationWeeks": 6,
+      "dependsOn": [
+        "F7",
+        "F12"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן מיזוג"
+      ],
+      "scanSignal": "hidden"
+    },
+    {
+      "id": "F14",
+      "code": "ו14",
+      "phase": "F",
+      "name": "צבע סופי",
+      "nameEn": "Final painting",
+      "startWeek": 72,
+      "endWeek": 76,
+      "durationWeeks": 5,
+      "dependsOn": [
+        "F11",
+        "F12",
+        "F13"
+      ],
+      "critical": true,
+      "trades": [
+        "צבעים"
+      ],
+      "scanSignal": "hidden",
+      "dependencyNote": "ו11–ו13"
+    },
+    {
+      "id": "G1",
+      "code": "ז1",
+      "phase": "G",
+      "name": "תשתיות מים, ביוב וניקוז",
+      "nameEn": "Water, sewage and drainage connections",
+      "startWeek": 56,
+      "endWeek": 65,
+      "durationWeeks": 10,
+      "dependsOn": [
+        "D4"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן תשתיות",
+        "מודד",
+        "תאגיד המים"
+      ],
+      "scanSignal": "hidden",
+      "dependencyNote": "ד4 (פירוק פיגומים)"
+    },
+    {
+      "id": "G2",
+      "code": "ז2",
+      "phase": "G",
+      "name": "פיתוח, חניה, גינון ותאורה",
+      "nameEn": "Landscaping, parking, gardens and lighting",
+      "startWeek": 64,
+      "endWeek": 76,
+      "durationWeeks": 13,
+      "dependsOn": [
+        "G1"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן פיתוח",
+        "גנן",
+        "חשמלאי",
+        "מסגר"
+      ],
+      "scanSignal": "add"
+    },
+    {
+      "id": "G3",
+      "code": "ז3",
+      "phase": "G",
+      "name": "חיבור חשמל קבוע ותקשורת",
+      "nameEn": "Permanent power and telecom connection",
+      "startWeek": 70,
+      "endWeek": 74,
+      "durationWeeks": 5,
+      "dependsOn": [
+        "F12"
+      ],
+      "critical": false,
+      "trades": [
+        "חברת החשמל",
+        "בזק / ספקי סיבים",
+        "חשמלאי"
+      ],
+      "scanSignal": "admin"
+    },
+    {
+      "id": "H1",
+      "code": "ח1",
+      "phase": "H",
+      "name": "בדיקות מערכות ובודקים מוסמכים",
+      "nameEn": "System tests and certified inspectors",
+      "startWeek": 72,
+      "endWeek": 77,
+      "durationWeeks": 6,
+      "dependsOn": [
+        "F11",
+        "F12",
+        "F13",
+        "E4"
+      ],
+      "critical": true,
+      "trades": [
+        "בודק חשמל",
+        "בודק מעליות",
+        "מעבדה מוסמכת"
+      ],
+      "scanSignal": "admin",
+      "dependencyNote": "ו11–ו13, ה4"
+    },
+    {
+      "id": "H2",
+      "code": "ח2",
+      "phase": "H",
+      "name": "אישורי כבאות, פקע״ר ותאגיד",
+      "nameEn": "Fire, Home Front Command and water utility approvals",
+      "startWeek": 74,
+      "endWeek": 79,
+      "durationWeeks": 6,
+      "dependsOn": [
+        "H1"
+      ],
+      "critical": true,
+      "trades": [
+        "יועץ בטיחות",
+        "מנהל פרויקט"
+      ],
+      "scanSignal": "admin"
+    },
+    {
+      "id": "H3",
+      "code": "ח3",
+      "phase": "H",
+      "name": "ניקיון סופי ורשימת ליקויים",
+      "nameEn": "Final cleaning and snag list",
+      "startWeek": 77,
+      "endWeek": 79,
+      "durationWeeks": 3,
+      "dependsOn": [
+        "F14",
+        "G2"
+      ],
+      "critical": false,
+      "trades": [
+        "קבלן ראשי",
+        "מפקח",
+        "צוות ניקיון"
+      ],
+      "scanSignal": "remove"
+    },
+    {
+      "id": "H4",
+      "code": "ח4",
+      "phase": "H",
+      "name": "טופס 4 / תעודת גמר",
+      "nameEn": "Occupancy permit (Form 4) / completion certificate",
+      "startWeek": 80,
+      "endWeek": 81,
+      "durationWeeks": 2,
+      "dependsOn": [
+        "H2",
+        "H3"
+      ],
+      "critical": true,
+      "trades": [
+        "עורך הבקשה",
+        "מכון בקרה",
+        "הוועדה המקומית"
+      ],
+      "scanSignal": "admin"
+    },
+    {
+      "id": "H5",
+      "code": "ח5",
+      "phase": "H",
+      "name": "מסירת דירות",
+      "nameEn": "Apartment handover",
+      "startWeek": 82,
+      "endWeek": 84,
+      "durationWeeks": 3,
+      "dependsOn": [
+        "H4"
+      ],
+      "critical": true,
+      "trades": [
+        "מנהל פרויקט",
+        "מפקח",
+        "נציג קבלן לשירות ובדק"
+      ],
+      "scanSignal": "admin"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M1",
+      "name": "אישור תחילת עבודה",
+      "nameEn": "Start-of-work approval",
+      "week": 1,
+      "closingCondition": "היתר בתוקף, מילוי התנאים לתחילת עבודות, קבלן רשום, מנהל עבודה ממונה"
+    },
+    {
+      "id": "M2",
+      "name": "סיום יסודות",
+      "nameEn": "Foundations complete",
+      "week": 13,
+      "closingCondition": "בדיקות סוניות תקינות, קוביות עומדות בדרישה, איטום יסודות"
+    },
+    {
+      "id": "M3",
+      "name": "גמר שלד",
+      "nameEn": "Structural frame complete",
+      "week": 30,
+      "closingCondition": "תקרת גג יצוקה, מדידת שלד, אישור מהנדס קונסטרוקציה"
+    },
+    {
+      "id": "M4",
+      "name": "מבנה סגור ואטום",
+      "nameEn": "Building enclosed and watertight",
+      "week": 34,
+      "closingCondition": "בנייה הושלמה, שלב א׳ אלומיניום, בדיקת הצפה בגג עברה"
+    },
+    {
+      "id": "M5",
+      "name": "סיום שלב רטוב",
+      "nameEn": "Wet trades complete",
+      "week": 59,
+      "closingCondition": "טיח, איטום וריצוף הושלמו בכל הקומות"
+    },
+    {
+      "id": "M6",
+      "name": "טופס 4 / תעודת גמר",
+      "nameEn": "Occupancy permit (Form 4)",
+      "week": 81,
+      "closingCondition": "כל אישורי הגורמים, חיבור חשמל קבוע ומדידת עדות"
+    },
+    {
+      "id": "M7",
+      "name": "מסירת דירות",
+      "nameEn": "Apartment handover",
+      "week": 84,
+      "closingCondition": "פרוטוקולי מסירה חתומים ותיקי דייר"
+    }
+  ]
+}

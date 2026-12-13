@@ -1,5 +1,5 @@
 // HTTP client functions for the ConsTrack API — thin wrappers around fetch with auth headers.
-import type { ComparisonRun, ConfirmedElements, ElementDetection, ElementReview, StructuralElement } from "./types";
+import type { ComparisonRun, ConfirmedElements, ElementDetection, ElementReview, ProjectSchedule, ScheduleCheck, StructuralElement } from "./types";
 
 export type ApiConfig = {
   projectId?: string;
@@ -60,7 +60,9 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!res.ok) {
     const msg = json?.error || res.statusText || "Request failed";
-    throw new Error(msg);
+    // Validation errors list every problem in details (e.g. a schedule import).
+    const details = Array.isArray(json?.details) ? json.details.slice(0, 10).join("; ") : "";
+    throw new Error(details ? `${msg}: ${details}` : msg);
   }
   return json as T;
 }
@@ -361,4 +363,41 @@ export async function fetchWorkDiary(projectId: string) {
   return api<{ entries: { id: string; projectId: string; dateISO: string; crew: string; summary: string }[] }>(
     `/api/work-diary?projectId=${encodeURIComponent(projectId)}`
   );
+}
+
+// ── Gantt schedule ──────────────────────────────────────────────────────────
+
+export type ScheduleResponse = { schedule: ProjectSchedule | null; startDateISO: string | null };
+
+export async function fetchSchedule(projectId: string) {
+  return api<ScheduleResponse>(`/api/projects/${encodeURIComponent(projectId)}/schedule`);
+}
+
+export async function fetchScheduleTemplates() {
+  return api<{ key: string; title: string }[]>(`/api/schedule/templates`);
+}
+
+/**
+ * Imports or replaces a project's schedule: a built-in template by key, or a schedule object
+ * (the same JSON shape as backend/seed/gantt-residential-4-floors.json). startDateISO, if given,
+ * is saved on the project; schedule week 1 starts on it.
+ */
+export async function importSchedule(
+  projectId: string,
+  body: { template: string; startDateISO?: string } | { schedule: unknown; startDateISO?: string },
+) {
+  return api<ScheduleResponse>(`/api/projects/${encodeURIComponent(projectId)}/schedule`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function deleteSchedule(projectId: string) {
+  return api<{ ok: boolean; deleted: boolean }>(`/api/projects/${encodeURIComponent(projectId)}/schedule`, { method: "DELETE" });
+}
+
+/** Which planned tasks fall between a run's two scans, and whether the detected change matches them. */
+export async function fetchScheduleCheck(runId: string) {
+  return api<ScheduleCheck>(`/api/runs/${encodeURIComponent(runId)}/schedule-check`);
 }

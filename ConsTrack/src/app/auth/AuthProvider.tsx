@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
 
@@ -32,34 +32,33 @@ function isTokenExpired(token: string): boolean {
     return true; // If we can't parse, assume expired
   }
 }
+
+/**
+ * Read the saved sign-in from localStorage, clearing it if it is expired or unreadable.
+ */
+function loadStoredUser(): AuthUser | null {
+  const token = localStorage.getItem(LS_KEY_TOKEN);
+  const userStr = localStorage.getItem(LS_KEY_USER);
+  if (!token || !userStr) return null;
+
+  try {
+    if (!isTokenExpired(token)) return JSON.parse(userStr) as AuthUser;
+  } catch {
+    // Unreadable user data: fall through and clear it
+  }
+  localStorage.removeItem(LS_KEY_TOKEN);
+  localStorage.removeItem(LS_KEY_USER);
+  return null;
+}
+
 /**
  * Context provider for managing user authentication state.
  * Handles login, registration, logout, and token persistence in localStorage.
- * Checks for token expiration on mount and auto-logs out if expired.
+ * The saved user is restored before the first render, so RequireAuth does not
+ * redirect a signed-in user to /login when the page is reloaded.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-
-  useEffect(() => {
-    const token = localStorage.getItem(LS_KEY_TOKEN);
-    const userStr = localStorage.getItem(LS_KEY_USER);
-    if (!token || !userStr) return;
-
-    // Check if token is expired
-    if (isTokenExpired(token)) {
-      localStorage.removeItem(LS_KEY_TOKEN);
-      localStorage.removeItem(LS_KEY_USER);
-      return;
-    }
-
-    try {
-      const u = JSON.parse(userStr);
-      setUser(u);
-    } catch {
-      localStorage.removeItem(LS_KEY_TOKEN);
-      localStorage.removeItem(LS_KEY_USER);
-    }
-  }, []);
+  const [user, setUser] = useState<AuthUser | null>(loadStoredUser);
 
   const value = useMemo<AuthContextValue>(
     () => ({

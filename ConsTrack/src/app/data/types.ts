@@ -156,3 +156,74 @@ export type WorkDiaryEntry = {
   crew: string;
   summary: string;
 };
+
+// ── Gantt schedule (planned work) ───────────────────────────────────────────
+// Week 1 is the 7 days that start on the project's start date. See backend utils/schedule.ts.
+
+/** How a task shows up when two scans are compared. */
+export type ScanSignal = "add" | "remove" | "hidden" | "admin";
+
+export type PlannedTask = {
+  id: string;
+  code?: string;
+  phase?: string;
+  name: string;
+  nameEn?: string;
+  startWeek: number;
+  endWeek: number;
+  durationWeeks: number;
+  dependsOn: string[];
+  dependencyNote?: string;
+  critical: boolean;
+  trades: string[];
+  floor?: number;
+  scanSignal: ScanSignal;
+};
+
+export type PlannedMilestone = { id: string; name: string; nameEn?: string; week: number; closingCondition?: string };
+export type SchedulePhase = { id: string; code?: string; name: string; nameEn?: string };
+
+export type ProjectSchedule = {
+  projectId: string;
+  importedAtISO: string;
+  name: string;
+  nameEn?: string;
+  source?: string;
+  startDateISO: string | null;
+  currentWeek: number | null;
+  totalWeeks: number;
+  weekDates: { fromISO: string; toISO: string } | null;
+  phases: SchedulePhase[];
+  tasks: PlannedTask[];
+  milestones: PlannedMilestone[];
+};
+
+export type TaskState = "not_started" | "active" | "done";
+export type SignalVerdict = "consistent" | "missing" | "unplanned" | "idle";
+
+export type ScheduleCheckTask = Pick<PlannedTask, "id" | "code" | "name" | "nameEn" | "startWeek" | "endWeek" | "critical" | "floor" | "scanSignal"> & {
+  plannedPctAtT1: number;
+  plannedPctAtT2: number;
+  plannedDeltaPct: number;
+  stateAtT2: TaskState;
+};
+
+export type ScheduleCheck = {
+  runId: string;
+  projectId: string;
+  t1Scan: { id: string; name: string };
+  t2Scan: { id: string; name: string };
+  startDateISO: string;
+  t1: { dateISO: string; week: number };
+  t2: { dateISO: string; week: number };
+  daysBetweenScans: number;
+  noiseFloorM3: number;
+  tasksInWindow: ScheduleCheckTask[];
+  activeAtT2: ScheduleCheckTask[];
+  milestonesInWindow: PlannedMilestone[];
+  plannedOverallPctAtT1: number;
+  plannedOverallPctAtT2: number;
+  signals: Record<"add" | "remove", { plannedTaskIds: string[]; detectedM3: number; verdict: SignalVerdict }>;
+  notMeasurable: { hidden: string[]; admin: string[] };
+  warnings: string[];
+};

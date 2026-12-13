@@ -10,9 +10,9 @@
 import fs from "fs";
 import path from "path";
 import mongoose from "mongoose";
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { authenticateToken } from "../middleware/auth.js";
-import { ProjectModel, RunModel, ScanModel, ScheduleModel } from "../models.js";
+import { ProjectModel, RunModel, ScanModel, ScheduleModel, type ScheduleDoc } from "../models.js";
 import { scheduleCheck, validateSchedule, weekNumber, weekDates } from "../utils/schedule.js";
 
 export const router = Router();
@@ -45,9 +45,13 @@ async function findOwnedProject(projectId: string, userId: string) {
   return ProjectModel.findOne({ _id: projectId, userId }).lean();
 }
 
+/** authenticateToken puts the JWT payload on req.user. */
+const userIdOf = (req: Request) => (req as Request & { user: { userId: string } }).user.userId;
+const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
 const isValidDate = (v: unknown) => typeof v === "string" && Number.isFinite(Date.parse(v));
 
-function toResponse(doc: any, startDateISO?: string) {
+function toResponse(doc: ScheduleDoc, startDateISO?: string) {
   const today = new Date().toISOString();
   const currentWeek = startDateISO ? weekNumber(startDateISO, today) : null;
   return {
@@ -58,7 +62,7 @@ function toResponse(doc: any, startDateISO?: string) {
     source: doc.source,
     startDateISO: startDateISO ?? null,
     currentWeek,
-    totalWeeks: Math.max(0, ...doc.tasks.map((t: any) => t.endWeek)),
+    totalWeeks: Math.max(0, ...doc.tasks.map((t) => t.endWeek)),
     weekDates: startDateISO && currentWeek ? weekDates(startDateISO, currentWeek) : null,
     phases: doc.phases ?? [],
     tasks: doc.tasks,
@@ -70,13 +74,13 @@ function toResponse(doc: any, startDateISO?: string) {
 
 router.get("/projects/:projectId/schedule", authenticateToken, async (req, res) => {
   try {
-    const project = await findOwnedProject(String(req.params.projectId), (req as any).user.userId);
+    const project = await findOwnedProject(String(req.params.projectId), userIdOf(req));
     if (!project) return res.status(404).json({ error: "Project not found" });
     const doc = await ScheduleModel.findOne({ projectId: String(project._id) }).lean();
     res.json({ schedule: doc ? toResponse(doc, project.startDateISO) : null, startDateISO: project.startDateISO ?? null });
-  } catch (e: any) {
+  } catch (e) {
     console.error("GET /api/projects/:id/schedule error:", e);
-    res.status(500).json({ error: String(e?.message || e) });
+    res.status(500).json({ error: errorText(e) });
   }
 });
 
@@ -86,7 +90,7 @@ router.get("/projects/:projectId/schedule", authenticateToken, async (req, res) 
  */
 router.put("/projects/:projectId/schedule", authenticateToken, async (req, res) => {
   try {
-    const userId = (req as any).user.userId;
+    const userId = userIdOf(req);
     const project = await findOwnedProject(String(req.params.projectId), userId);
     if (!project) return res.status(404).json({ error: "Project not found" });
     const projectId = String(project._id);
@@ -122,21 +126,21 @@ router.put("/projects/:projectId/schedule", authenticateToken, async (req, res) 
       { upsert: true, returnDocument: "after", runValidators: true }
     ).lean();
     res.json({ schedule: toResponse(doc, start), startDateISO: start ?? null });
-  } catch (e: any) {
+  } catch (e) {
     console.error("PUT /api/projects/:id/schedule error:", e);
-    res.status(500).json({ error: String(e?.message || e) });
+    res.status(500).json({ error: errorText(e) });
   }
 });
 
 router.delete("/projects/:projectId/schedule", authenticateToken, async (req, res) => {
   try {
-    const project = await findOwnedProject(String(req.params.projectId), (req as any).user.userId);
+    const project = await findOwnedProject(String(req.params.projectId), userIdOf(req));
     if (!project) return res.status(404).json({ error: "Project not found" });
     const result = await ScheduleModel.deleteOne({ projectId: String(project._id) });
     res.json({ ok: true, deleted: result.deletedCount === 1 });
-  } catch (e: any) {
+  } catch (e) {
     console.error("DELETE /api/projects/:id/schedule error:", e);
-    res.status(500).json({ error: String(e?.message || e) });
+    res.status(500).json({ error: errorText(e) });
   }
 });
 
@@ -148,7 +152,7 @@ router.get("/runs/:runId/schedule-check", authenticateToken, async (req, res) =>
     if (!mongoose.isObjectIdOrHexString(runId)) return res.status(404).json({ error: "Run not found" });
     const run = await RunModel.findById(runId).lean();
     if (!run) return res.status(404).json({ error: "Run not found" });
-    const project = await findOwnedProject(run.projectId, (req as any).user.userId);
+    const project = await findOwnedProject(run.projectId, userIdOf(req));
     if (!project) return res.status(404).json({ error: "Run not found" });
 
     if (run.status !== "done") return res.status(409).json({ error: `The run is ${run.status}, not done yet` });
@@ -180,9 +184,9 @@ router.get("/runs/:runId/schedule-check", authenticateToken, async (req, res) =>
       t2Scan: { id: run.t2ScanId, name: t2.name },
       ...result,
     });
-  } catch (e: any) {
+  } catch (e) {
     console.error("GET /api/runs/:id/schedule-check error:", e);
-    res.status(500).json({ error: String(e?.message || e) });
+    res.status(500).json({ error: errorText(e) });
   }
 });
 

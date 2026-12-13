@@ -3,6 +3,7 @@
 //   docker run -d -p 27017:27017 mongo:7
 //   MONGODB_TEST_URI=mongodb://localhost:27017/constrack_test npm test
 // The test database is dropped at the start and the end.
+/* eslint-disable @typescript-eslint/no-explicit-any -- assertions read untyped JSON responses */
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "net";

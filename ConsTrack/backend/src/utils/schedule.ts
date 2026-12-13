@@ -64,6 +64,7 @@ const MAX_WEEK = 520; // 10 years
 
 // ── Validation ───────────────────────────────────────────────────────────────
 
+type Raw = Record<string, unknown>;
 const isStr = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 const isWeek = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= MAX_WEEK;
 const optStr = (v: unknown) => (isStr(v) ? v.trim() : undefined);
@@ -75,7 +76,7 @@ const optStr = (v: unknown) => (isStr(v) ? v.trim() : undefined);
  */
 export function validateSchedule(raw: unknown): { ok: true; schedule: ScheduleInput } | { ok: false; errors: string[] } {
   const errors: string[] = [];
-  const body = (raw ?? {}) as Record<string, unknown>;
+  const body = (raw ?? {}) as Raw;
 
   if (!Array.isArray(body.tasks) || body.tasks.length === 0) {
     return { ok: false, errors: ["tasks must be a non-empty array"] };
@@ -86,20 +87,23 @@ export function validateSchedule(raw: unknown): { ok: true; schedule: ScheduleIn
 
   const tasks: ScheduleTask[] = [];
   const ids = new Set<string>();
-  body.tasks.forEach((t: any, i: number) => {
-    const where = `tasks[${i}]${isStr(t?.id) ? ` (${t.id})` : ""}`;
-    if (!isStr(t?.id)) return errors.push(`${where}: id is required`);
+  (body.tasks as Raw[]).forEach((raw, i) => {
+    const t = (raw ?? {}) as Raw;
+    const where = `tasks[${i}]${isStr(t.id) ? ` (${t.id})` : ""}`;
+    if (!isStr(t.id)) return errors.push(`${where}: id is required`);
     if (ids.has(t.id)) errors.push(`${where}: duplicate id`);
     ids.add(t.id);
     if (!isStr(t.name)) errors.push(`${where}: name is required`);
     if (!isWeek(t.startWeek)) errors.push(`${where}: startWeek must be an integer from 1 to ${MAX_WEEK}`);
     if (!isWeek(t.endWeek)) errors.push(`${where}: endWeek must be an integer from 1 to ${MAX_WEEK}`);
-    if (isWeek(t.startWeek) && isWeek(t.endWeek) && t.endWeek < t.startWeek) {
+    const startWeek = t.startWeek as number;
+    const endWeek = t.endWeek as number;
+    if (isWeek(startWeek) && isWeek(endWeek) && endWeek < startWeek) {
       errors.push(`${where}: endWeek is before startWeek`);
     }
     const deps = t.dependsOn ?? [];
     if (!Array.isArray(deps) || !deps.every(isStr)) errors.push(`${where}: dependsOn must be a list of task ids`);
-    const signal = t.scanSignal ?? "hidden";
+    const signal = (t.scanSignal ?? "hidden") as ScanSignal;
     if (!SCAN_SIGNALS.includes(signal)) errors.push(`${where}: scanSignal must be one of ${SCAN_SIGNALS.join(", ")}`);
     if (t.floor !== undefined && t.floor !== null && !Number.isInteger(t.floor)) errors.push(`${where}: floor must be an integer`);
 
@@ -109,14 +113,14 @@ export function validateSchedule(raw: unknown): { ok: true; schedule: ScheduleIn
       phase: optStr(t.phase),
       name: String(t.name ?? "").trim(),
       nameEn: optStr(t.nameEn),
-      startWeek: t.startWeek,
-      endWeek: t.endWeek,
-      durationWeeks: t.endWeek - t.startWeek + 1,
-      dependsOn: Array.isArray(deps) ? deps.filter(isStr).map((d: string) => d.trim()) : [],
+      startWeek,
+      endWeek,
+      durationWeeks: endWeek - startWeek + 1,
+      dependsOn: Array.isArray(deps) ? deps.filter(isStr).map((d) => d.trim()) : [],
       dependencyNote: optStr(t.dependencyNote),
       critical: t.critical === true,
-      trades: Array.isArray(t.trades) ? t.trades.filter(isStr).map((s: string) => s.trim()) : [],
-      ...(Number.isInteger(t.floor) ? { floor: t.floor } : {}),
+      trades: Array.isArray(t.trades) ? t.trades.filter(isStr).map((s) => s.trim()) : [],
+      ...(Number.isInteger(t.floor) ? { floor: t.floor as number } : {}),
       scanSignal: signal,
     });
   });
@@ -132,17 +136,20 @@ export function validateSchedule(raw: unknown): { ok: true; schedule: ScheduleIn
 
   const milestones: ScheduleMilestone[] = [];
   if (body.milestones !== undefined && !Array.isArray(body.milestones)) errors.push("milestones must be an array");
-  (Array.isArray(body.milestones) ? body.milestones : []).forEach((m: any, i: number) => {
-    if (!isStr(m?.id) || !isStr(m?.name) || !isWeek(m?.week)) {
+  (Array.isArray(body.milestones) ? (body.milestones as Raw[]) : []).forEach((raw, i) => {
+    const m = (raw ?? {}) as Raw;
+    if (!isStr(m.id) || !isStr(m.name) || !isWeek(m.week)) {
       errors.push(`milestones[${i}]: id, name and week (integer ≥ 1) are required`);
       return;
     }
     milestones.push({ id: m.id.trim(), name: m.name.trim(), nameEn: optStr(m.nameEn), week: m.week, closingCondition: optStr(m.closingCondition) });
   });
 
-  const phases: SchedulePhase[] = (Array.isArray(body.phases) ? body.phases : [])
-    .filter((p: any) => isStr(p?.id) && isStr(p?.name))
-    .map((p: any) => ({ id: p.id.trim(), code: optStr(p.code), name: p.name.trim(), nameEn: optStr(p.nameEn) }));
+  const phases: SchedulePhase[] = [];
+  for (const raw of Array.isArray(body.phases) ? (body.phases as Raw[]) : []) {
+    const p = (raw ?? {}) as Raw;
+    if (isStr(p.id) && isStr(p.name)) phases.push({ id: p.id.trim(), code: optStr(p.code), name: p.name.trim(), nameEn: optStr(p.nameEn) });
+  }
 
   if (errors.length) return { ok: false, errors };
   return {

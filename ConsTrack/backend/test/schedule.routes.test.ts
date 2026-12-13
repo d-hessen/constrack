@@ -6,6 +6,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- assertions read untyped JSON responses */
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import type { AddressInfo } from "net";
 import type { Server } from "http";
 import mongoose from "mongoose";
@@ -14,7 +15,7 @@ import jwt from "jsonwebtoken";
 const URI = process.env.MONGODB_TEST_URI;
 process.env.JWT_SECRET = "schedule-test-secret";
 // Templates are read from <cwd>/seed, as in production.
-process.chdir(new URL("..", import.meta.url).pathname);
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 describe("schedule routes", { skip: !URI && "MONGODB_TEST_URI is not set" }, () => {
   let server: Server;

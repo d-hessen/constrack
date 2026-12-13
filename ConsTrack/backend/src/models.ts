@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import type { ScheduleMilestone, SchedulePhase, ScheduleTask } from "./utils/schedule.js";
 // ============================================================================
 // Project Model
 // ============================================================================
@@ -321,6 +322,75 @@ const RunSchema = new Schema<RunDoc>(
 );
 
 export const RunModel = mongoose.model<RunDoc>("Run", RunSchema);
+
+// ============================================================================
+// Schedule (Gantt) Model
+// ============================================================================
+
+/**
+ * The planned Gantt schedule of a project: one per project, replaced on each import.
+ * Weeks are counted from ProjectDoc.startDateISO (week 1 = its first 7 days).
+ * Field meanings and the validation rules live in utils/schedule.ts.
+ */
+export type ScheduleDoc = {
+  projectId: string;
+  importedAtISO: string;
+  importedBy: string;
+  name: string;
+  nameEn?: string;
+  source?: string;
+  phases: SchedulePhase[];
+  tasks: ScheduleTask[];
+  milestones: ScheduleMilestone[];
+};
+
+const ScheduleTaskSchema = new Schema<ScheduleTask>(
+  {
+    id: { type: String, required: true },
+    code: { type: String, required: false },
+    phase: { type: String, required: false },
+    name: { type: String, required: true },
+    nameEn: { type: String, required: false },
+    startWeek: { type: Number, required: true },
+    endWeek: { type: Number, required: true },
+    durationWeeks: { type: Number, required: true },
+    dependsOn: { type: [String], required: true, default: [] },
+    dependencyNote: { type: String, required: false },
+    critical: { type: Boolean, required: true, default: false },
+    trades: { type: [String], required: true, default: [] },
+    floor: { type: Number, required: false },
+    scanSignal: { type: String, required: true },
+  },
+  { _id: false }
+);
+
+const ScheduleSchema = new Schema<ScheduleDoc>(
+  {
+    projectId: { type: String, required: true, unique: true },
+    importedAtISO: { type: String, required: true },
+    importedBy: { type: String, required: true },
+    name: { type: String, required: true },
+    nameEn: { type: String, required: false },
+    source: { type: String, required: false },
+    phases: {
+      type: [new Schema<SchedulePhase>({ id: String, code: String, name: String, nameEn: String }, { _id: false })],
+      default: [],
+    },
+    tasks: { type: [ScheduleTaskSchema], required: true },
+    milestones: {
+      type: [
+        new Schema<ScheduleMilestone>(
+          { id: String, name: String, nameEn: String, week: Number, closingCondition: String },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
+  },
+  { versionKey: false }
+);
+
+export const ScheduleModel = mongoose.model<ScheduleDoc>("Schedule", ScheduleSchema);
 
 // ============================================================================
 // Report Model

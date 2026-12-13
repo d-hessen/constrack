@@ -5,6 +5,7 @@
 #   /app/dist/...          compiled TypeScript  (node dist/index.js)
 #   /app/python/*.py       pipeline scripts      (services/python.ts → cwd/python)
 #   /app/src/reports.py    PDF/XLSX generator    (reporting.ts → cwd/src)
+#   /app/seed/*.json       Gantt templates       (routes/schedule.ts → cwd/seed)
 #   /app/uploads/          scans + uploads/runs  (mounted volume)
 #   /app/reports/          generated reports     (mounted volume)
 
@@ -48,6 +49,7 @@ COPY package.json ./
 COPY python ./python
 COPY src/reports.py ./src/reports.py
 COPY scripts ./scripts
+COPY seed ./seed
 
 ENV NODE_ENV=production \
     PORT=4000 \

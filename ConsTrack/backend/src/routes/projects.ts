@@ -3,7 +3,7 @@ import { Router } from "express";
 import { authenticateToken } from "../middleware/auth.js";
 import { upload } from "../middleware/upload.js";
 import { uploadNewScan } from "../controllers/scanController.js";
-import { ProjectModel, ZoneModel, ScanModel, RunModel, ReportModel, StructuralElementModel } from "../models.js";
+import { ProjectModel, ZoneModel, ScanModel, RunModel, ReportModel, StructuralElementModel, ScheduleModel } from "../models.js";
 
 export const router = Router();
 
@@ -149,6 +149,7 @@ router.delete("/:id", authenticateToken, async (req, res) => {
     }
     await ReportModel.deleteMany({ projectId: id });
     await RunModel.deleteMany({ projectId: id });
+    await ScheduleModel.deleteMany({ projectId: id });
 
     res.json({ ok: true });
   } catch (e: any) {
